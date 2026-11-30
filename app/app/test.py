@@ -4,7 +4,7 @@ from app import calc
 
 class CalcTests(SimpleTestCase):
     def test_add_func(self):
-        res =  calc.add(5, 4)
+        res = calc.add(5, 4)
 
         self.assertEqual(res, 9)
 
