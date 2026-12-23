@@ -5,13 +5,11 @@ ENV PYTHONUNBUFFERED=1
 
 COPY ./requirements.txt /tmp/requirements.txt
 COPY ./requirements.dev.txt /tmp/requirements.dev.txt
-COPY ./app /app
-WORKDIR /app
 EXPOSE 8000
 ARG DEV=false
 RUN python -m venv /py && \
     /py/bin/pip install --default-timeout=100 --retries=10 --upgrade pip && \
-    apk add --update --no-cache postgresql-client && \ 
+    apk add --update --no-cache postgresql-client && \
     apk add --update --no-cache --virtual .tmp-build-deps \
         build-base postgresql-dev musl-dev && \
     /py/bin/pip install --default-timeout=100 --retries=10 -r /tmp/requirements.txt && \
@@ -25,6 +23,8 @@ RUN python -m venv /py && \
     --no-create-home \
     django-user
 
+COPY ./app /app
+WORKDIR /app
 ENV PATH="/py/bin:$PATH"
 
 USER django-user
