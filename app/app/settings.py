@@ -112,6 +112,11 @@ if DATABASE_URL:
         if "=" in option
     )
     DATABASE_OPTIONS.pop("channel_binding", None)
+    if database_url.hostname and database_url.hostname.endswith(".neon.tech"):
+        endpoint_id = database_url.hostname.split(".")[0]
+        if endpoint_id.endswith("-pooler"):
+            endpoint_id = endpoint_id[: -len("-pooler")]
+        DATABASE_OPTIONS.setdefault("options", f"endpoint={endpoint_id}")
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
