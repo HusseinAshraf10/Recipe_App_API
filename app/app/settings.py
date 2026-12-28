@@ -111,6 +111,7 @@ if DATABASE_URL:
         for option in database_url.query.split("&")
         if "=" in option
     )
+    DATABASE_OPTIONS.pop("channel_binding", None)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
