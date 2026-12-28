@@ -56,6 +56,7 @@ class PublicUserApiTests(TestCase):
             email=payload["email"]
         ).exists()
         self.assertFalse(user_exists)
+
     def test_create_token_for_user(self):
         user_details = {
             "name": "Test Name",
@@ -72,7 +73,7 @@ class PublicUserApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
 
     def test_create_token_bad_credentials(self):
-        create_user(email= "test@example.com", password= "goodpass")
+        create_user(email="test@example.com", password="goodpass")
 
         payload = {"email": "test@example.com", "password": "wrongpass"}
         res = self.client.post(TOKEN_URL, payload)
@@ -89,6 +90,7 @@ class PublicUserApiTests(TestCase):
         res = self.client.get(ME_URL)
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
+
 class PrivateUserApiTests(TestCase):
     def setUp(self):
         self.user = create_user(
@@ -102,7 +104,7 @@ class PrivateUserApiTests(TestCase):
     def test_retrieve_profile_success(self):
         res = self.client.get(ME_URL)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(res.data,{
+        self.assertEqual(res.data, {
             "name": self.user.name,
             "email": self.user.email,
         })
@@ -119,4 +121,3 @@ class PrivateUserApiTests(TestCase):
         self.assertEqual(self.user.name, payload['name'])
         self.assertTrue(self.user.check_password(payload["password"]))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-
