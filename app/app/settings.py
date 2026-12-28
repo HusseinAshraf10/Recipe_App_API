@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -96,21 +97,42 @@ WSGI_APPLICATION = 'app.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
 
-DB_OPTIONS = {}
-if os.environ.get("DB_SSLMODE"):
-    DB_OPTIONS["sslmode"] = os.environ.get("DB_SSLMODE")
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
-DATABASES = {
-    'default': {
-        "ENGINE": "django.db.backends.postgresql",
-        'HOST': os.environ.get("DB_HOST"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
-        "NAME": os.environ.get("DB_NAME"),
-        "USER": os.environ.get("DB_USER"),
-        "PASSWORD": os.environ.get("DB_PASS"),
-        "OPTIONS": DB_OPTIONS,
+if DATABASE_URL:
+    database_url = urlparse(DATABASE_URL)
+    DATABASE_OPTIONS = dict(
+        option.split("=", 1)
+        for option in database_url.query.split("&")
+        if "=" in option
+    )
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": database_url.hostname,
+            "PORT": str(database_url.port or 5432),
+            "NAME": database_url.path.lstrip("/"),
+            "USER": unquote(database_url.username or ""),
+            "PASSWORD": unquote(database_url.password or ""),
+            "OPTIONS": DATABASE_OPTIONS,
+        }
     }
-}
+else:
+    DB_OPTIONS = {}
+    if os.environ.get("DB_SSLMODE"):
+        DB_OPTIONS["sslmode"] = os.environ.get("DB_SSLMODE")
+
+    DATABASES = {
+        'default': {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": os.environ.get("DB_HOST"),
+            "PORT": os.environ.get("DB_PORT", "5432"),
+            "NAME": os.environ.get("DB_NAME"),
+            "USER": os.environ.get("DB_USER"),
+            "PASSWORD": os.environ.get("DB_PASS"),
+            "OPTIONS": DB_OPTIONS,
+        }
+    }
 
 
 # Password validation

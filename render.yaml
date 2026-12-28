@@ -11,15 +11,5 @@ services:
         generateValue: true
       - key: DEBUG
         value: "0"
-      - key: DB_HOST
+      - key: DATABASE_URL
         sync: false
-      - key: DB_PORT
-        value: "5432"
-      - key: DB_NAME
-        sync: false
-      - key: DB_USER
-        sync: false
-      - key: DB_PASS
-        sync: false
-      - key: DB_SSLMODE
-        value: require
