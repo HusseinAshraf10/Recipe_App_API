@@ -20,7 +20,7 @@ A production-ready REST API for managing recipes, built with **Django REST Frame
 **Demo account** (for trying the API from Swagger UI):
 
 ```text
-Email:    demo.recruiter@example.com
+Email:    demo.user@example.com
 Password: DemoPass123!
 ```
 
