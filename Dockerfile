@@ -7,8 +7,6 @@ ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 ARG DEV=false
 
-COPY ./scripts /scripts
-
 RUN python -m venv /py && \
     /py/bin/pip install --default-timeout=100 --retries=10 --upgrade pip
 
@@ -19,13 +17,14 @@ RUN apk add --update --no-cache postgresql-client jpeg-dev && \
 COPY ./requirements.txt /tmp/requirements.txt
 COPY ./requirements.dev.txt /tmp/requirements.dev.txt
 
-RUN --mount=type=cache,target=/root/.cache/pip \
-    /py/bin/pip install --default-timeout=100 --retries=10 -r /tmp/requirements.txt && \
+RUN /py/bin/pip install --default-timeout=100 --retries=10 -r /tmp/requirements.txt && \
     if [ "$DEV" = "true" ]; then \
         /py/bin/pip install --default-timeout=100 --retries=10 -r /tmp/requirements.dev.txt ; \
     fi && \
     apk del .tmp-build-deps && \
     rm -rf /tmp
+
+COPY ./scripts /scripts
 
 RUN adduser \
         --disabled-password \
