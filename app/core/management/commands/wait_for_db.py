@@ -13,8 +13,10 @@ class Command(BaseCommand):
             try:
                 self.check(databases=["default"])
                 db_up = True
-            except (Psycopg2OpError, OperationalError):
-                self.stdout.write("database unavailable, waiting 1 second...")
+            except (Psycopg2OpError, OperationalError) as error:
+                self.stdout.write(
+                    f"database unavailable ({error}), waiting 1 second..."
+                )
                 time.sleep(1)
 
         self.stdout.write(self.style.SUCCESS("database avaliable!"))
